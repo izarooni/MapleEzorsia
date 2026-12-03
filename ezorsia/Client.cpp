@@ -102,6 +102,11 @@ void Client::UpdateResolution() {
 	Memory::WriteInt(0x0059A898 + 1, m_nGameWidth);	//mov eax,800 ; CInputSystem::SetCursorPos
 	Memory::WriteInt(0x009DFCF0 + 3, m_nGameHeight);//lea eax,[esi+eax-600]
 	Memory::WriteInt(0x009DFE68 + 3, m_nGameWidth);	//lea eax,[ecx+eax-800]
+
+	// CConfig::LoadUIWndPos clamps each saved window X/Y to [-5, 784] / [-5, 584] (800x600 - 16), so windows
+	// saved further right or down snap back on the next login
+	Memory::WriteInt(0x0049D218 + 1, m_nGameWidth - 16);	// saved UI window X max
+	Memory::WriteInt(0x0049D268 + 1, m_nGameHeight - 16);	// saved UI window Y max
 	Memory::WriteInt(0x009E2E85 + 1, floor(-m_nGameHeight / 2));	//push -300
 	Memory::WriteInt(0x009E2E8B + 1, floor(-m_nGameWidth / 2));	//push -400 ;
 
