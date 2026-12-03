@@ -7,6 +7,7 @@
 #include "Hooks.h"
 #include "INIReader.h"
 #include "ItemCompare.h"
+#include "Overlay.h"
 #include "QualityOfLife.h"
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReserved)
@@ -37,6 +38,18 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 		Client::ApplyMods();
 		QualityOfLife::ApplyMods();
 		ItemCompare::ApplyMods();
+
+		if (reader.GetBoolean("general", "overlay", false)) {
+			const std::string overlay_key = reader.Get("general", "overlay_key", "F12");
+			if (Overlay::SetToggleKey(overlay_key)) {
+				Logger::Info("[Main] Overlay toggles with %s", overlay_key.c_str());
+			} else {
+				Logger::Warn("[Main] Unknown overlay_key '%s', using F12", overlay_key.c_str());
+			}
+			Overlay::Install();
+		} else {
+			Logger::Info("[Main] Overlay is disabled");
+		}
 
 		if (reader.GetBoolean("general", "discord_presence", false)) {
 			Discord::StartThread();
